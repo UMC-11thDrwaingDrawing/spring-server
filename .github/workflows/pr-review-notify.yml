@@ -62,14 +62,22 @@ jobs:
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                username:"GitHub",
+                username: "GitHub",
                 avatar_url: "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
                 content: [
                   `${mentions.join(" ")} PR 리뷰 요청이 왔어요.`,
                   "",
                   `**${pr.title}**`,
-                  pr.html_url,
+                  `<${pr.html_url}>`,
                 ].join("\n"),
+                embeds: [
+                  {
+                    title: `${pr.title} #${pr.number}`.slice(0, 256),
+                    url: pr.html_url,
+                    // PR 템플릿의 주석(<!-- -->)은 제거
+                    description: (pr.body ?? "").replace(/<!--[\s\S]*?-->/g, "").trim().slice(0, 500),
+                  },
+                ],
                 allowed_mentions: {
                   users: logins.map((login) => reviewerMap[login]).filter(Boolean),
                 },
